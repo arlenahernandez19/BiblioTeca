@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="BiblioTeca.Datos/BiblioTeca.Datos.csproj" />
+  <Project Path="BiblioTeca.Entidades/BiblioTeca.Entidades.csproj" />
+  <Project Path="BiblioTeca.Negocio/BiblioTeca.Negocio.csproj" />
+  <Project Path="BiblioTeca.Presentacion/BiblioTeca.Presentacion.csproj" />
+</Solution>
