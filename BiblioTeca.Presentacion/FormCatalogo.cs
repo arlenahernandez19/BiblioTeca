@@ -12,7 +12,6 @@ namespace BiblioTeca.Presentacion
         private readonly TextBox txtBuscar = new() { Width = 380, PlaceholderText = "Título, autor, categoría o ISBN" };
         private readonly Button btnBuscar = new() { Text = "Buscar", AutoSize = true };
         private readonly Button btnTodos = new() { Text = "Ver todos", AutoSize = true };
-        private readonly Button btnLectores = new() { Text = "Lectores", AutoSize = true };
         private readonly DataGridView grid = new()
         {
             Dock = DockStyle.Fill,
@@ -34,8 +33,10 @@ namespace BiblioTeca.Presentacion
         private readonly TextBox txtNuevoAutor = new() { Width = 180, PlaceholderText = "Nombre del autor" };
         private readonly TextBox txtNacionalidad = new() { Width = 120, PlaceholderText = "Nacionalidad" };
         private readonly Button btnNuevoAutor = new() { Text = "Agregar autor", AutoSize = true };
+        private readonly Button btnEliminarAutor = new() { Text = "Eliminar autor", AutoSize = true };
         private readonly TextBox txtNuevaCategoria = new() { Width = 180, PlaceholderText = "Nombre de la categoría" };
         private readonly Button btnNuevaCategoria = new() { Text = "Agregar categoría", AutoSize = true };
+        private readonly Button btnEliminarCategoria = new() { Text = "Eliminar categoría", AutoSize = true };
 
         public FormCatalogo()
         {
@@ -45,7 +46,7 @@ namespace BiblioTeca.Presentacion
             StartPosition = FormStartPosition.CenterScreen;
 
             var panelBusqueda = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 48, Padding = new Padding(8) };
-            panelBusqueda.Controls.AddRange(new Control[] { Etiqueta("Buscar:"), txtBuscar, btnBuscar, btnTodos, btnLectores });
+            panelBusqueda.Controls.AddRange(new Control[] { Etiqueta("Buscar:"), txtBuscar, btnBuscar, btnTodos });
 
             var panelInferior = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 170, Padding = new Padding(8) };
             panelInferior.Controls.AddRange(new Control[]
@@ -53,8 +54,8 @@ namespace BiblioTeca.Presentacion
                 Etiqueta("Título:"), txtTitulo, Etiqueta("ISBN:"), txtIsbn,
                 Etiqueta("Ejemplares:"), numEjemplares, Etiqueta("Autor:"), cmbAutor,
                 Etiqueta("Categoría:"), cmbCategoria, btnAgregar, btnEliminar,
-                txtNuevoAutor, txtNacionalidad, btnNuevoAutor,
-                txtNuevaCategoria, btnNuevaCategoria
+                txtNuevoAutor, txtNacionalidad, btnNuevoAutor, btnEliminarAutor,
+                txtNuevaCategoria, btnNuevaCategoria, btnEliminarCategoria
             });
 
             Controls.Add(grid);
@@ -65,7 +66,6 @@ namespace BiblioTeca.Presentacion
 
             btnBuscar.Click += (s, e) => Ejecutar(() => MostrarLibros(_libros.Buscar(txtBuscar.Text)));
             btnTodos.Click += (s, e) => Ejecutar(() => { txtBuscar.Clear(); MostrarLibros(_libros.Listar()); });
-            btnLectores.Click += (s, e) => { using var ventana = new FormLectores(); ventana.ShowDialog(this); };
             btnAgregar.Click += (s, e) => Ejecutar(AgregarLibro);
             btnEliminar.Click += (s, e) => Ejecutar(EliminarLibro);
             btnNuevoAutor.Click += (s, e) => Ejecutar(() =>
@@ -75,12 +75,14 @@ namespace BiblioTeca.Presentacion
                 txtNacionalidad.Clear();
                 CargarCombos();
             });
+            btnEliminarAutor.Click += (s, e) => Ejecutar(EliminarAutor);
             btnNuevaCategoria.Click += (s, e) => Ejecutar(() =>
             {
                 _categorias.Registrar(txtNuevaCategoria.Text);
                 txtNuevaCategoria.Clear();
                 CargarCombos();
             });
+            btnEliminarCategoria.Click += (s, e) => Ejecutar(EliminarCategoria);
 
             Load += (s, e) => Ejecutar(() => { CargarCombos(); MostrarLibros(_libros.Listar()); });
         }
@@ -109,6 +111,30 @@ namespace BiblioTeca.Presentacion
 
             _libros.Eliminar(id);
             MostrarLibros(_libros.Listar());
+        }
+
+        private void EliminarAutor()
+        {
+            if (cmbAutor.SelectedItem is not Autor autor) return;
+
+            var respuesta = MessageBox.Show($"¿Eliminar al autor '{autor.Nombre}'?", "BiblioTeca",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (respuesta != DialogResult.Yes) return;
+
+            _autores.Eliminar(autor.IdAutor);
+            CargarCombos();
+        }
+
+        private void EliminarCategoria()
+        {
+            if (cmbCategoria.SelectedItem is not Categoria categoria) return;
+
+            var respuesta = MessageBox.Show($"¿Eliminar la categoría '{categoria.Nombre}'?", "BiblioTeca",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (respuesta != DialogResult.Yes) return;
+
+            _categorias.Eliminar(categoria.IdCategoria);
+            CargarCombos();
         }
 
         private void CargarCombos()
