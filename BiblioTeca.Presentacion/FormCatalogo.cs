@@ -13,6 +13,7 @@ namespace BiblioTeca.Presentacion
         private readonly Button btnBuscar = new() { Text = "Buscar", AutoSize = true };
         private readonly Button btnTodos = new() { Text = "Ver todos", AutoSize = true };
         private readonly Button btnLectores = new() { Text = "Lectores", AutoSize = true };
+        private readonly Button btnPrestamos = new() { Text = "Préstamos", AutoSize = true };
         private readonly DataGridView grid = new()
         {
             Dock = DockStyle.Fill,
@@ -47,7 +48,7 @@ namespace BiblioTeca.Presentacion
             StartPosition = FormStartPosition.CenterScreen;
 
             var panelBusqueda = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 48, Padding = new Padding(8) };
-            panelBusqueda.Controls.AddRange(new Control[] { Etiqueta("Buscar:"), txtBuscar, btnBuscar, btnTodos, btnLectores });
+            panelBusqueda.Controls.AddRange(new Control[] { Etiqueta("Buscar:"), txtBuscar, btnBuscar, btnTodos, btnLectores, btnPrestamos });
 
             var panelInferior = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 170, Padding = new Padding(8) };
             panelInferior.Controls.AddRange(new Control[]
@@ -67,7 +68,13 @@ namespace BiblioTeca.Presentacion
 
             btnBuscar.Click += (s, e) => Ejecutar(() => MostrarLibros(_libros.Buscar(txtBuscar.Text)));
             btnTodos.Click += (s, e) => Ejecutar(() => { txtBuscar.Clear(); MostrarLibros(_libros.Listar()); });
-            btnLectores.Click += (s, e) => new FormLectores().ShowDialog();
+            btnLectores.Click += (s, e) => { using var ventana = new FormLectores(); ventana.ShowDialog(this); };
+            btnPrestamos.Click += (s, e) =>
+            {
+                using var ventana = new FormPrestamos();
+                ventana.ShowDialog(this);
+                Ejecutar(() => MostrarLibros(_libros.Listar()));
+            };
             btnAgregar.Click += (s, e) => Ejecutar(AgregarLibro);
             btnEliminar.Click += (s, e) => Ejecutar(EliminarLibro);
             btnNuevoAutor.Click += (s, e) => Ejecutar(() =>
