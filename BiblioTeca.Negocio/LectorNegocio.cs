@@ -7,6 +7,7 @@ namespace BiblioTeca.Negocio
     public class LectorNegocio
     {
         private readonly LectorRepositorio _lectores = new();
+        private readonly PrestamoRepositorio _prestamos = new();
 
         public void Registrar(string nombre, string telefono, string correo, string credencial)
         {
@@ -34,7 +35,19 @@ namespace BiblioTeca.Negocio
             if (lector.MultaPendiente > 0)
                 throw new InvalidOperationException("No se puede eliminar un lector con multa pendiente.");
 
+            if (_prestamos.LectorTienePrestamos(id))
+                throw new InvalidOperationException("No se puede eliminar un lector que tiene préstamos registrados.");
+
             _lectores.Eliminar(id);
+        }
+
+        public void PagarMulta(int id)
+        {
+            var lector = _lectores.ObtenerPorId(id)
+                ?? throw new InvalidOperationException("El lector no existe.");
+
+            lector.MultaPendiente = 0;
+            _lectores.Actualizar(lector);
         }
 
         public List<Lector> Listar() => _lectores.ObtenerTodos();

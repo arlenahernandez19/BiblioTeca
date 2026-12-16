@@ -6,6 +6,7 @@ namespace BiblioTeca.Negocio
     public class LibroNegocio
     {
         private readonly LibroRepositorio _libros = new();
+        private readonly PrestamoRepositorio _prestamos = new();
 
         public void Registrar(string titulo, string isbn, int ejemplares, Autor autor, Categoria categoria)
         {
@@ -44,7 +45,13 @@ namespace BiblioTeca.Negocio
             _libros.Actualizar(libro);
         }
 
-        public void Eliminar(int id) => _libros.Eliminar(id);
+        public void Eliminar(int id)
+        {
+            if (_prestamos.LibroTienePrestamos(id))
+                throw new InvalidOperationException("No se puede eliminar un libro que tiene préstamos registrados.");
+
+            _libros.Eliminar(id);
+        }
 
         public List<Libro> Listar() => _libros.ObtenerTodos();
 
